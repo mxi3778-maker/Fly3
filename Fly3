@@ -1,0 +1,122 @@
+--[[
+    FLY SCRIPT พร้อม UI สวยๆ
+    วิธีใช้: วางสคริปต์นี้ใน StarterPlayerScripts (ต้องเป็น LocalScript)
+    
+    การควบคุม:
+    - กดปุ่ม FLY บนหน้าจอ หรือกดปุ่ม F เพื่อเปิด/ปิดโหมดบิน
+    - WASD = เคลื่อนที่
+    - Space = บินขึ้น
+    - Shift (ซ้าย) = บินลง
+    - เลื่อน Slider เพื่อปรับความเร็ว
+--]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local rootPart = character:WaitForChild("HumanoidRootPart")
+
+------------------------------------------------------------
+-- ตัวแปรควบคุมการบิน
+------------------------------------------------------------
+local flying = false
+local flySpeed = 50
+local bodyVelocity = nil
+local bodyGyro = nil
+
+local moveDirection = Vector3.new(0, 0, 0)
+local keysHeld = {
+    W = false, A = false, S = false, D = false,
+    Space = false, Shift = false
+}
+
+------------------------------------------------------------
+-- สร้าง UI
+------------------------------------------------------------
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "FlyUI"
+screenGui.ResetOnSpawn = false
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- กรอบหลัก (มุมล่างขวา ลอยสวยงาม)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 220, 0, 130)
+mainFrame.Position = UDim2.new(1, -240, 1, -160)
+mainFrame.BackgroundColor3 = Color3.fromRGB(24, 24, 30)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+local mainCorner = Instance.new("UICorner")
+mainCorner.CornerRadius = UDim.new(0, 16)
+mainCorner.Parent = mainFrame
+
+local mainStroke = Instance.new("UIStroke")
+mainStroke.Color = Color3.fromRGB(90, 90, 255)
+mainStroke.Thickness = 1.5
+mainStroke.Transparency = 0.4
+mainStroke.Parent = mainFrame
+
+-- แถบไล่สีด้านบน (accent bar)
+local accentBar = Instance.new("Frame")
+accentBar.Size = UDim2.new(1, 0, 0, 4)
+accentBar.Position = UDim2.new(0, 0, 0, 0)
+accentBar.BorderSizePixel = 0
+accentBar.Parent = mainFrame
+
+local accentCorner = Instance.new("UICorner")
+accentCorner.CornerRadius = UDim.new(0, 16)
+accentCorner.Parent = accentBar
+
+local accentGradient = Instance.new("UIGradient")
+accentGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 130, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 90, 255)),
+})
+accentGradient.Parent = accentBar
+
+-- หัวข้อ
+local title = Instance.new("TextLabel")
+title.BackgroundTransparency = 1
+title.Size = UDim2.new(1, -20, 0, 30)
+title.Position = UDim2.new(0, 10, 0, 12)
+title.Font = Enum.Font.GothamBold
+title.Text = "✈  FLY MODE"
+title.TextColor3 = Color3.fromRGB(240, 240, 250)
+title.TextSize = 16
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = mainFrame
+
+-- ปุ่ม Toggle Fly
+local flyButton = Instance.new("TextButton")
+flyButton.Name = "FlyButton"
+flyButton.Size = UDim2.new(1, -20, 0, 38)
+flyButton.Position = UDim2.new(0, 10, 0, 48)
+flyButton.BackgroundColor3 = Color3.fromRGB(70, 110, 240)
+flyButton.Text = "เปิดโหมดบิน (F)"
+flyButton.Font = Enum.Font.GothamSemibold
+flyButton.TextSize = 14
+flyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+flyButton.AutoButtonColor = false
+flyButton.Parent = mainFrame
+
+local flyBtnCorner = Instance.new("UICorner")
+flyBtnCorner.CornerRadius = UDim.new(0, 10)
+flyBtnCorner.Parent = flyButton
+
+-- Label แสดงความเร็ว
+local speedLabel = Instance.new("TextLabel")
+speedLabel.BackgroundTransparency = 1
+speedLabel.Size = UDim2.new(1, -20, 0, 18)
+speedLabel.Position = UDim2.new(0, 10, 0, 92)
+speedLabel.Font = Enum.Font.Gotham
+speedLabel.Text = "ความเร็ว: " .. flySpeed
+speedLabel.TextColor3 = Color3.fromRGB(180, 180, 200)
+speedLabel.TextSize = 12
+speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+speedLabel.Parent = m
